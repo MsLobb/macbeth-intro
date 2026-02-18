@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Macbeth Moral Dilemma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blood-red: #8a0303;
+            --parchment: #d4c5a9;
+            --deep-black: #0a0a0a;
+            --mist-gray: #2d2d2d;
+            --gold: #c5a059;
+        }
+
+        body {
+            background-color: var(--deep-black);
+            color: var(--parchment);
+            font-family: 'Lato', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.1'/%3E%3C/svg%3E");
+        }
+
+        h1, h2, h3, .gothic-font {
+            font-family: 'Cinzel', serif;
+        }
+
+        .btn-option {
+            transition: all 0.3s ease;
+            border: 1px solid var(--mist-gray);
+            background: rgba(20, 20, 20, 0.8);
+        }
+
+        .btn-option:hover {
+            border-color: var(--blood-red);
+            background: rgba(40, 0, 0, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(138, 3, 3, 0.3);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fog-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .fog-img {
+            position: absolute;
+            height: 100vh;
+            width: 300vw;
+            z-index: 1;
+            opacity: 0.3;
+            background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/fog1.png') repeat-x;
+            background-size: contain;
+            animation: fog 60s linear infinite;
+        }
+
+        .fog-img-2 {
+            background: url('https://raw.githubusercontent.com/danielstuart14/CSS_FOG_ANIMATION/master/fog2.png') repeat-x;
+            background-size: contain;
+            animation: fog 40s linear infinite;
+            z-index: 2;
+            top: 30%;
+        }
+
+        @keyframes fog {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-200vw, 0, 0); }
+        }
+
+        /* Progress Bar */
+        .dagger-progress {
+            height: 2px;
+            background: var(--mist-gray);
+            width: 100%;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        .dagger-fill {
+            height: 100%;
+            background: var(--blood-red);
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--blood-red);
+        }
+
+    </style>
+</head>
+<body class="flex items-center justify-center relative min-h-screen py-10">
+
+    <!-- Atmospheric Fog -->
+    <div class="fog-container">
+        <div class="fog-img"></div>
+        <div class="fog-img-2"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-2xl px-4 mx-auto">
+        
+        <!-- Welcome Screen -->
+        <div id="start-screen" class="text-center fade-in bg-black/60 p-8 rounded-lg border border-zinc-800 shadow-2xl backdrop-blur-sm">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#c5a059] mb-4 tracking-wider">The Prophecy</h1>
+            <p class="text-lg md:text-xl text-gray-300 mb-8 font-light italic">"Fair is foul, and foul is fair..."</p>
+            <p class="mb-8 text-gray-400 leading-relaxed">
+                Before we enter the world of Macbeth, we must determine the nature of your own soul. 
+                You will be presented with 8 dilemmas. Answer truthfully. 
+                Your destiny depends on it.
+            </p>
+            <button onclick="startGame()" class="gothic-font px-8 py-3 bg-[#8a0303] hover:bg-[#a00000] text-white text-lg rounded shadow-lg transition-all border border-[#500000] tracking-widest uppercase">
+                Reveal My Fate
+            </button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="quiz-screen" class="hidden fade-in">
+            <div class="mb-6 flex justify-between items-end text-[#c5a059] text-sm gothic-font">
+                <span id="question-counter">Prophecy 1 of 8</span>
+            </div>
+            
+            <div class="bg-black/70 p-8 rounded-lg border border-zinc-700 shadow-[0_0_30px_rgba(0,0,0,0.8)] backdrop-blur-md">
+                <h2 id="question-text" class="text-2xl md:text-3xl mb-8 font-light leading-snug text-gray-100"></h2>
+                
+                <div id="options-container" class="space-y-4">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <div class="dagger-progress">
+                <div id="progress-bar" class="dagger-fill"></div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden fade-in flex flex-col gap-6">
+            
+            <!-- Standard Result -->
+            <div class="text-center bg-black/80 p-8 rounded-lg border border-[#c5a059] shadow-[0_0_50px_rgba(197,160,89,0.2)]">
+                <h3 class="text-xl text-gray-400 mb-2 gothic-font uppercase tracking-widest">Your Spirit Aligns With</h3>
+                <h1 id="result-title" class="text-4xl md:text-6xl font-bold text-[#8a0303] mb-6 gothic-font drop-shadow-lg"></h1>
+                
+                <div class="w-16 h-1 bg-[#c5a059] mx-auto mb-6"></div>
+                
+                <p id="result-desc" class="text-lg md:text-xl text-gray-300 leading-relaxed mb-6"></p>
+
+                <div class="mt-8 p-4 bg-zinc-900/50 rounded border border-zinc-800">
+                    <p class="text-sm text-gray-500 italic">"Look like the innocent flower, but be the serpent under't."</p>
+                    <p class="text-xs text-gray-600 mt-1">— Lady Macbeth</p>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="restartGame()" class="text-[#c5a059] hover:text-white transition-colors underline decoration-zinc-700 underline-offset-4 text-sm uppercase tracking-wide">
+                    Consult the Witches Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Initialized with shuffled answers in source, plus dynamic shuffling in logic
+    const questions = [
+        {
+            text: "You discover the teacher accidentally left the answer key for the final exam on their desk. You are currently failing the class. What do you do?",
+            options: [
+                { text: "Ignore it. It's wrong to cheat, even if I fail.", type: "loyal" },
+                { text: "Take a picture of it. I need to pass, whatever the cost.", type: "ambition" },
+                { text: "Glance at a few answers to help me study, but don't take the whole thing.", type: "conflicted" }
+            ]
+        },
+        {
+            text: "Your best friend is the captain of the varsity team, but they’ve been playing poorly. The coach asks privately if you think they should be replaced by you.",
+            options: [
+                { text: "Say nothing and let the coach decide, hoping he picks me.", type: "conflicted" },
+                { text: "Defend my friend. Loyalty matters more than winning.", type: "loyal" },
+                { text: "Tell the coach I’m ready to lead. The team needs the best player.", type: "ambition" }
+            ]
+        },
+        {
+            text: "A rumor starts that a popular student obtained their internship through bribery. You know it's false, but confirming the rumor would boost your own chances.",
+            options: [
+                { text: "Spread the rumor. It’s a competitive world.", type: "ambition" },
+                { text: "Publicly defend them. The truth is absolute.", type: "loyal" },
+                { text: "Stay silent. I won't lie, but I won't help a rival either.", type: "conflicted" }
+            ]
+        },
+        {
+            text: "You are working on a group project. The leader is incompetent and will ruin your grade. Do you stage a 'mutiny' to take over?",
+            options: [
+                { text: "I subtly guide the group from behind the scenes without them knowing.", type: "conflicted" },
+                { text: "Yes. I take charge immediately to ensure we get an A.", type: "ambition" },
+                { text: "No. I do my part and respect the assigned roles.", type: "loyal" }
+            ]
+        },
+        {
+            text: "You find a wallet with $100 and no ID. You promised your younger sibling a gift you can't afford.",
+            options: [
+                { text: "Turn it into the lost and found immediately.", type: "loyal" },
+                { text: "Keep it. Fate brought it to me when I needed it.", type: "ambition" },
+                { text: "Keep the cash but feel guilty about it for weeks.", type: "conflicted" }
+            ]
+        },
+        {
+            text: "Someone offers you a pill that guarantees you will be successful in your career, but you will lose your childhood memories. Do you take it?",
+            options: [
+                { text: "Yes. Success is the only thing that matters.", type: "ambition" },
+                { text: "No. My past and my identity are too precious.", type: "loyal" },
+                { text: "I hesitate, wondering if the trade is worth it.", type: "conflicted" }
+            ]
+        },
+        {
+            text: "Your friend commits a serious crime but claims it was an accident. The police ask you for their alibi.",
+            options: [
+                { text: "I lie for them. I protect my own circle at all costs.", type: "ambition" }, 
+                { text: "I tell the truth. Justice is more important than friendship.", type: "loyal" },
+                { text: "I refuse to answer, trying to protect them without lying.", type: "conflicted" }
+            ]
+        },
+        {
+            text: "A psychic tells you that you will become School President, but only if you betray your running mate.",
+            options: [
+                { text: "If it's my destiny, I must make it happen.", type: "ambition" },
+                { text: "I would wait and see if it happens naturally, but I'd be tempted.", type: "conflicted" },
+                { text: "I would never betray a partner for power.", type: "loyal" }
+            ]
+        }
+    ];
+
+    const results = {
+        ambition: {
+            title: "Ambition-Driven",
+            desc: "Your path aligns with <strong>Macbeth and Lady Macbeth</strong>. You possess a driving need to succeed and are willing to bend the rules to achieve your goals. While your determination is powerful, be warned: in the play, unchecked ambition leads to destruction. You see the world as something to be conquered rather than endured."
+        },
+        loyal: {
+            title: "The Loyal Heart",
+            desc: "Your path aligns with <strong>Macduff and King Duncan</strong>. You value honor, truth, and loyalty above personal gain. You would rather fail with integrity than succeed through deceit. In the world of Macbeth, you are the moral compass, but be careful—your trusting nature can make you a target for those who play by darker rules."
+        },
+        conflicted: {
+            title: "Morally Conflicted",
+            desc: "Your path aligns with <strong>Banquo</strong>. You stand on the razor's edge between doing what is right and doing what benefits you. You see the temptation of power and feel its pull, but your conscience holds you back. In the play, this hesitation is dangerous. You are observant and thoughtful, but indecision can be just as fatal as action."
+        }
+    };
+
+    // State
+    let currentQuestionIndex = 0;
+    let scores = { ambition: 0, loyal: 0, conflicted: 0 };
+
+    // DOM Elements
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const questionCounter = document.getElementById('question-counter');
+    const progressBar = document.getElementById('progress-bar');
+    const resultTitle = document.getElementById('result-title');
+    const resultDesc = document.getElementById('result-desc');
+
+    function startGame() {
+        startScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        
+        questionText.style.opacity = 0;
+        optionsContainer.style.opacity = 0;
+
+        setTimeout(() => {
+            questionText.textContent = q.text;
+            questionCounter.textContent = `Prophecy ${currentQuestionIndex + 1} of ${questions.length}`;
+            optionsContainer.innerHTML = '';
+
+            // Robust Fisher-Yates Shuffle
+            const shuffledOptions = [...q.options];
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }
+
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "btn-option w-full text-left p-4 rounded text-gray-200 text-lg hover:text-white mb-3";
+                btn.textContent = opt.text;
+                btn.onclick = () => handleAnswer(opt, q.text);
+                optionsContainer.appendChild(btn);
+            });
+
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            questionText.style.opacity = 1;
+            optionsContainer.style.opacity = 1;
+        }, 300);
+    }
+
+    function handleAnswer(option, questionText) {
+        scores[option.type]++;
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+
+        let winner = 'conflicted';
+        let maxScore = -1;
+
+        for (const [key, value] of Object.entries(scores)) {
+            if (value > maxScore) {
+                maxScore = value;
+                winner = key;
+            }
+        }
+        
+        if (scores.ambition === maxScore) winner = 'ambition';
+        else if (scores.conflicted === maxScore) winner = 'conflicted';
+        else winner = 'loyal';
+
+        const resultData = results[winner];
+        resultTitle.textContent = resultData.title;
+        resultDesc.innerHTML = resultData.desc;
+    }
+
+    function restartGame() {
+        currentQuestionIndex = 0;
+        scores = { ambition: 0, loyal: 0, conflicted: 0 };
+        resultScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+        progressBar.style.width = '0%';
+    }
+
+</script>
+</body>
+</html>
